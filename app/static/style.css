@@ -1,0 +1,205 @@
+.fa-seedling, .fa-magnifying-glass-chart, .fa-upload, .fa-lightbulb, .fa-robot {
+    color: #43a047;
+    margin-right: 4px;
+    font-size: 1.1em;
+    vertical-align: middle;
+}
+
+.navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+}
+
+.glass-container {
+    transition: box-shadow 0.3s, transform 0.3s;
+}
+.glass-container:hover {
+    box-shadow: 0 8px 40px rgba(76,175,80,0.18);
+    transform: translateY(-2px) scale(1.01);
+}
+
+.jumbotron {
+    animation-duration: 1s;
+}
+
+@media (max-width: 576px) {
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    .jumbotron h1 {
+        font-size: 1.5rem;
+    }
+    .jumbotron p {
+        font-size: 1rem;
+    }
+    .glass-container {
+        padding: 10px 4px;
+    }
+    .carousel-caption h5 {
+        font-size: 1.1rem;
+    }
+    #chatWindow {
+        height: 180px;
+    }
+}
+
+body {
+    background: linear-gradient(120deg, #e8f5e9 0%, #f3e5f5 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #333;
+}
+
+:root{
+    --primary: #43a047;
+    --accent: #7e57c2;
+    --glass-bg: rgba(255,255,255,0.85);
+    --muted: #6c757d;
+}
+
+.navbar {
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 4px 16px rgba(76,175,80,0.08);
+    font-size: 1.1rem;
+}
+.navbar-brand {
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+}
+.navbar-nav .nav-link {
+    color: #fff !important;
+    margin-right: 10px;
+    transition: background 0.2s;
+    border-radius: 6px;
+}
+.navbar-nav .nav-link:hover, .navbar-nav .active .nav-link {
+    background: rgba(255,255,255,0.15);
+}
+
+.jumbotron {
+    background: linear-gradient(90deg, #e8f5e9 60%, #fff 100%);
+    border-radius: 16px;
+    box-shadow: 0 2px 16px rgba(76,175,80,0.08);
+    padding: 2.5rem 1.5rem;
+    margin-bottom: 2rem;
+}
+.jumbotron h1 {
+    font-size: 2.5rem;
+    color: #388e3c;
+}
+.jumbotron p {
+    font-size: 1.2rem;
+    color: #555;
+}
+
+.hero{
+    background: linear-gradient(120deg, rgba(56,142,60,0.85), rgba(34,139,34,0.85)), url('/static/images/nature-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 12px;
+}
+
+.glass-container {
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    background: var(--glass-bg);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 24px 20px;
+    box-shadow: 0 4px 30px rgba(76,175,80,0.08);
+    margin-bottom: 2rem;
+}
+
+.btn-success {
+    background-color: #43a047;
+    border: none;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+.btn-success:hover {
+    background-color: #388e3c;
+}
+.btn-info {
+    background-color: #7e57c2;
+    border: none;
+    font-weight: 500;
+}
+.btn-info:hover {
+    background-color: #5e35b1;
+}
+.btn-primary {
+    background-color: #388e3c;
+    border: none;
+    font-weight: 500;
+}
+.btn-primary:hover {
+    background-color: #2e7031;
+}
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    padding: 20px;
+    background-color: #388e3c;
+    color: white;
+    border-radius: 10px;
+    font-size: 1.1rem;
+}
+
+.carousel-inner {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 15px;
+}
+.carousel-caption h5 {
+    color: #388e3c;
+    font-size: 1.5rem;
+}
+.carousel-caption p {
+    color: #333;
+}
+
+#chatWindow {
+    height:250px;
+    overflow-y:auto;
+    background:#f9f9f9;
+    border-radius:8px;
+    margin-bottom:10px;
+    padding:10px;
+    border: 1px solid #e0e0e0;
+}
+
+#chatBtn{
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    z-index: 1050;
+}
+
+.modal-body{
+    min-height: 160px;
+}
+
+.card-title{font-size:1.25rem;}
+
+.form-control:focus{
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.15rem rgba(67,160,71,0.15);
+}
+
+.spinner-border{color:var(--primary);} 
+
+@media (max-width: 768px) {
+    .jumbotron {
+        padding: 1.5rem 0.5rem;
+    }
+    .glass-container {
+        padding: 16px 8px;
+    }
+}

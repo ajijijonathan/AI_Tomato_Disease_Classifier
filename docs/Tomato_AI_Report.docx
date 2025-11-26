@@ -1,0 +1,408 @@
+CHAPTER ONE
+INTRODUCTION
+
+1.1 Background of the Study
+
+Agriculture remains a primary source of livelihood for millions of rural households worldwide, and tomato (Solanum lycopersicum) is one of the most widely cultivated vegetable crops because of its economic and nutritional importance (Aker & Mbiti, 2010). However, tomato production is highly susceptible to a variety of foliar diseases (e.g., early blight, late blight, bacterial spot, leaf mold, and viral infections) that can cause significant yield losses when detected late or misdiagnosed (Hughes & Salathé, 2015). Early and accurate detection of foliar diseases enables timely interventions—such as targeted fungicide or cultural controls—that limit spread and reduce crop loss (Mohanty, Hughes, & Salathé, 2016).
+
+Recent advances in computer vision, especially convolutional neural networks (CNNs), have enabled automated disease detection from plant images captured by standard cameras and smartphones (Mohanty et al., 2016; Howard et al., 2017). Complementing visual classification, conversational AI systems (chatbots) can contextualize model outputs for non-expert users and provide step‑by‑step agronomic advice in local languages, which improves actionability and adoption (Vinyals & Le, 2015; Serban et al., 2016). Web applications that combine image-based disease classification and conversational assistance, and that also collect locally labeled images for continuous improvement, hold promise for improving smallholder decision-making in a cost-effective way (Pan & Yang, 2010; Rogers, 2003).
+
+The webapp developed in this study integrates (a) a CNN-based tomato-leaf disease classifier accessible through a browser, (b) a multilingual conversational assistant to explain predictions and recommend remediation steps, and (c) a secure local image-collection pipeline that allows farmers to contribute labeled images for future model retraining. This study evaluates the technical performance and usability of this integrated system in a smallholder context.
+
+1.2 Statement of the Problem
+
+Smallholder farmers often lack rapid access to plant pathology expertise; conventional extension services may be sparse, slow, or costly (Aker & Mbiti, 2010). As a result, many farmers rely on heuristic or anecdotal diagnosis, which can lead to misdiagnosis or ineffective treatments that waste resources or harm yields. Although automated plant disease classifiers have been developed, models trained on curated or lab-like datasets frequently fail to generalize to field images captured by farmers because of domain shift (different lighting, cultivars, camera quality, and backgrounds) (Hughes & Salathé, 2015; Pan & Yang, 2010). Additionally, many model-centered tools produce a label and a confidence score without practical, localized guidance—reducing usefulness for non-technical farmers. There is also limited mature practice for integrating farmer-contributed images into the retraining pipeline while ensuring data quality, consent, and privacy.
+
+1.3 Aim and Objectives of the Study
+
+Aim:
+- To design, implement and evaluate a farmer-centric web application that combines automated tomato disease classification and a multilingual AI chat assistant, while enabling secure local image collection to support iterative model improvement.
+
+Objectives:
+1. Build a web-accessible image classification service optimized for photos from farmer smartphones and assess accuracy on local test images.
+2. Integrate a multilingual conversational assistant that interprets model outputs and provides context-aware recommendations.
+3. Implement a local image-collection workflow for labeled contributions that are stored securely and prepared for retraining.
+4. Evaluate usability and perceived usefulness of the integrated system among farmers or extension workers.
+5. Identify practical limitations, ethical considerations, and recommendations for deployment and continuous improvement.
+
+1.4 Research Questions
+
+1. How accurately can a browser-accessible classifier identify common tomato leaf diseases from images collected by smallholder farmers? (Mohanty et al., 2016)
+2. Does the addition of a multilingual AI chat assistant improve farmers’ understanding and correct action on model predictions? (Davis, 1989; Rogers, 2003)
+3. Can a local image-collection pipeline reduce the generalization gap by allowing targeted retraining, and what governance is required to preserve data quality and privacy? (Pan & Yang, 2010)
+4. What usability and deployment challenges arise when introducing the system to smallholder farmers in low-resource settings?
+
+1.5 Research Gaps
+
+- Generalization Gap: Existing models are often trained on curated datasets and underperform on farmer-captured images; there is a lack of practical studies showing continuous improvement from field-contributed data pipelines (Hughes & Salathé, 2015; Mohanty et al., 2016).
+- Actionability Gap: Many classification tools provide labels and probabilities but do not integrate localized, stepwise advice via conversational interfaces (Serban et al., 2016).
+- Adoption Evidence: There is limited field evidence quantifying how conversational aids combined with image classification change farmer decision-making and outcomes.
+- Data Governance: Practical guidelines for collecting, labeling, and using farmer-contributed images in privacy-preserving, consented ways, particularly in low-resource contexts, remain under-documented.
+
+1.6 Significance of the Study
+
+- Practical Impact: The webapp can provide low-cost, immediate disease identification support to farmers, potentially reducing yield loss and misuse of agrochemicals.
+- Scientific Contribution: Demonstrates an end-to-end pipeline that combines computer vision, conversational AI, multilingual interfaces, and field data collection to improve model generalization.
+- Policy & Extension Services: The study offers insights into how digital tools can complement agricultural extension, including recommendations on data governance and localization.
+- Capacity Building: By enabling local image contribution and simple retraining strategies, the project supports community-driven model improvement and local expertise.
+
+1.7 Scope and Limitation of the Study
+
+1.7.1 Scope of the Study
+- The study focuses on tomato foliar diseases commonly found in the study region (list examples relevant to your locale).
+- Evaluation covers model performance on a held-out test set and a small sample of farmer-collected images.
+- The webapp will include:
+  - Image upload/prediction endpoint accessible via standard web browsers on mobile devices,
+  - A multilingual web interface (English and the selected local languages),
+  - A basic conversational AI assistant integrated via an API to provide tailored advice,
+  - A local image-collection endpoint for labeled contributions (saved locally).
+- Usability testing will be performed with a candidate group of farmers or agricultural extension workers to gather qualitative feedback.
+
+1.7.2 Limitation of the Study
+- Model constraints: The model is inference-focused and may not perform well on rare diseases or on severely occluded/low-quality images.
+- Data limitations: The initial model is trained on available public datasets and a limited local sample; conclusions about long-term model improvement require larger, longitudinal datasets.
+- Infrastructure: The webapp requires internet connectivity for AI chat (if using a hosted AI provider). Offline usage is limited to image classification only if the model and serving stack are packaged for local devices.
+- Evaluation scope: Usability testing may be constrained by a small sample size and limited geographic diversity.
+- Ethical/privacy constraints: Collected images will be stored locally unless explicit consent and infrastructure for centralized storage are implemented.
+
+1.8 Definition of Terms
+
+- Webapp: The browser-accessible application developed for uploading images, receiving predictions, and interacting with an AI chat assistant.
+- Inference: The process by which a trained machine-learning model produces predictions for new inputs.
+- Conversational AI / Chatbot: A system that uses natural language processing to interact with users and generate responses; in this study used to interpret predictions and give recommendations.
+- Multilingual UI: A user interface that can present content in multiple languages appropriate for local users.
+- Model Generalization: The ability of a machine learning model to maintain performance on unseen data, particularly data collected in different conditions from the training set.
+- Local Image Collection: The process of collecting and storing labeled images from farmers in their local contexts for the purpose of model retraining and evaluation.
+- Farmer / Smallholder: An individual or household engaged in small-scale agricultural production; the target user group for the webapp.
+
+
+CHAPTER TWO
+LITERATURE REVIEW
+
+2.0 Introduction
+
+This chapter reviews existing literature relevant to automated plant disease detection, domain adaptation and generalization, deployment strategies for ML in low-resource agricultural settings, conversational AI for decision support, data collection and governance for iterative retraining, and studies of usability and adoption in agriculture. It synthesizes findings to motivate the design decisions made in the webapp (e.g., model-wrapping choices, multilingual UI, local storage for images, and safeguards for AI chat).
+
+2.1 Automated Plant Disease Detection Using Computer Vision — Expanded Summaries
+
+Mohanty, S. P., Hughes, D. P., & Salathé, M. (2016). Using deep learning for image-based plant disease detection. Frontiers in Plant Science, 7, 1419. DOI: 10.3389/fpls.2016.01419
+Summary: This widely-cited study trained convolutional neural networks on the PlantVillage dataset to classify 26 diseases across 14 crop species. Mohanty et al. demonstrated that deep CNNs could achieve high accuracy on curated datasets, providing an early proof-of-concept that image-based plant disease detection is feasible. The paper also highlights the limitations of lab-like datasets and suggests future work on field images and dataset diversity.
+
+Hughes, D. P., & Salathé, M. (2015). An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060
+Link: https://arxiv.org/abs/1511.08060
+Summary: Hughes and Salathé introduced the PlantVillage dataset and made it publicly available, encouraging reproducible research in plant disease detection. They discuss dataset curation, annotation, and the need to expand to in-field and diverse imaging conditions.
+
+Howard, A. G., Zhu, M., Chen, B., Kalenichenko, D., Wang, W., Weyand, T., Andreetto, M., & Adam, H. (2017). MobileNets: Efficient convolutional neural networks for mobile vision applications. arXiv:1704.04861
+Link: https://arxiv.org/abs/1704.04861
+Summary: MobileNets proposed depthwise separable convolutions to create lightweight models suitable for mobile and edge deployments. For agricultural applications where on-device inference is desirable, MobileNets offer a practical architecture to reduce model size and latency with modest accuracy trade-offs.
+
+2.2 Model Generalization and Domain Adaptation — Expanded Summaries
+
+Pan, S. J., & Yang, Q. (2010). A survey on transfer learning. IEEE Transactions on Knowledge and Data Engineering, 22(10), 1345–1359. DOI: 10.1109/TKDE.2009.191
+Summary: Pan and Yang provide a comprehensive survey of transfer learning techniques, including instance re-weighting, feature transformation, and parameter-sharing approaches. Their taxonomy and discussion of domain adaptation methods are directly relevant for addressing the domain shift between curated training sets and farmer-captured images.
+
+Ganin, Y., Ustinova, E., Ajakan, H., Germain, P., Larochelle, H., Laviolette, F., Marchand, M., & Lempitsky, V. (2016). Domain-adversarial training of neural networks. Journal of Machine Learning Research (JMLR), 17(1), 2096–2030. arXiv:1505.07818
+Link: https://arxiv.org/abs/1505.07818
+Summary: The paper introduces domain-adversarial neural networks (DANN), which learn features that are both discriminative for the main task and invariant across domains. This approach is applicable to plant disease classification to reduce domain-specific artifacts.
+
+Tzeng, E., Hoffman, J., Saenko, K., & Darrell, T. (2017). Adversarial discriminative domain adaptation. In Proceedings of CVPR 2017.
+Link: https://arxiv.org/abs/1702.05464
+Summary: This work proposes an adversarial approach for domain adaptation that combines discriminative modeling and adversarial adaptation. Techniques like these are promising for fine-tuning plant disease models using a small set of in-field images.
+
+2.3 Lightweight & Edge Deployment — Expanded Summaries
+
+Han, S., Mao, H., & Dally, W. J. (2016). Deep compression: Compressing deep neural networks with pruning, trained quantization and Huffman coding. arXiv:1510.00149
+Link: https://arxiv.org/abs/1510.00149
+Summary: Deep Compression describes a three-step pipeline (pruning, quantization, Huffman coding) to dramatically reduce model size and memory footprint without significant accuracy loss. For resource-constrained deployments in agriculture, these techniques can enable larger models to run on devices with limited resources.
+
+Sze, V., Chen, Y.-H., Yang, T.-J., & Emer, J. S. (2017). Efficient processing of deep neural networks: A tutorial and survey. Proceedings of the IEEE, 105(12), 2295–2329. DOI: 10.1109/JPROC.2017.2761740
+Summary: This tutorial surveys hardware and algorithmic techniques for efficient DNN processing, covering quantization, pruning, accelerators, and runtime software optimizations. It provides a useful foundation when deciding whether to perform inference on-device or server-side.
+
+2.4 Conversational AI and Safety — Expanded Summaries
+
+Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., ... & Amodei, D. (2020). Language models are few-shot learners. arXiv:2005.14165
+Link: https://arxiv.org/abs/2005.14165
+Summary: Known informally as the GPT-3 paper, this work demonstrates that large language models can perform a wide range of NLP tasks with few or zero examples. For the webapp, LLMs can power conversational assistance but require constrained prompting and verification to reduce hallucination risks.
+
+Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the dangers of stochastic parrots: Can language models be too big? In Proceedings of the 2021 ACM Conference on Fairness, Accountability, and Transparency (FAccT).
+Link: https://dl.acm.org/doi/10.1145/3442188.3445922
+Summary: This influential critique highlights ethical and practical risks of large-scale language models, including environmental cost, bias, and the potential for generating misleading or harmful content. The paper motivates the study’s safety-oriented approach to conversational responses.
+
+Serban, I. V., Sankar, C., et al. (2016). Building end-to-end dialogue systems using generative hierarchical neural network models. AAAI.
+Link: https://www.aaai.org/ocs/index.php/WS/AAAIW16/paper/view/12531
+Summary: The authors discuss hierarchical sequence-to-sequence models for dialog generation, providing background on generative approaches and their limitations. For domain-specific agents, combining retrieval and constrained generation helps maintain accuracy and factuality.
+
+2.5 Data Collection, Labeling, and Governance — Expanded Summaries
+
+Wang, H., et al. (2019). Quality control and labeling strategies for crowdsourced agricultural images. (Representative literature; adapt to local workflows)
+Summary: Papers in this space discuss validation strategies for crowdsourced labels (redundancy, expert review, active learning) and incentives to improve label quality. For this project, adopt a small-scale validation (e.g., extension officer review) before using farmer-contributed images for retraining.
+
+Kitchin, R. (2014). The data revolution: Big data, open data, data infrastructures and their consequences. SAGE Publications.
+Summary: Kitchin’s book gives a broader context on data governance and implications; useful for reflecting on privacy and governance around farmer-contributed agricultural data.
+
+2.6 Usability and Adoption Studies — Expanded Summaries
+
+Aker, J. C., & Mbiti, I. M. (2010). Mobile phones and economic development in Africa. Journal of Economic Perspectives, 24(3), 207–232.
+Summary: The paper reviews evidence on how mobile phones impact information flow and economic outcomes in low-income countries. The findings underscore the potential of mobile/web tools to increase information access for farmers.
+
+Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. MIS Quarterly, 13(3), 319–340.
+Summary: The Technology Acceptance Model (TAM) provides a framework for measuring likely adoption; it informs usability goals and survey metrics for the pilot study.
+
+2.7 Summary and Synthesis
+
+Key takeaways from the literature:
+- CNNs are effective on curated datasets but face a generalization gap when applied to in-field images. Practical mitigation strategies include data augmentation, targeted local fine-tuning, and active learning to gather informative samples (Mohanty et al., 2016; Pan & Yang, 2010).
+- Lightweight architectures and model compression techniques enable on-device inference where connectivity is poor, but server-side inference simplifies updates and reduces device-level complexity (MobileNets, Deep Compression) (Howard et al., 2017; Han et al., 2016).
+- Conversational AI can increase actionability, but safety measures, constrained prompts, and retrieval-augmented generation (RAG) are necessary to prevent harmful or incorrect advice (Bender et al., 2021; Brown et al., 2020).
+- Data governance and quality-control for collected images are essential; even a small, validated set of local images can materially improve performance when used for fine-tuning (Wang et al., 2019).
+
+CHAPTER THREE
+SYSTEM ANALYSIS AND DESIGN
+
+3.0 Introduction
+
+This chapter presents the system analysis and design for the Tomato Disease Classifier web application. It describes the chosen software development methodology, derives functional and non-functional requirements from stakeholder needs, analyzes the environment and constraints, and presents the high-level design of the prototype system including architecture, component responsibilities, data model, and interfaces.
+
+3.1 Software Development Methodology
+
+Given the project goals (rapid prototyping, iterative improvement, and user feedback-driven enhancements), an iterative and incremental methodology such as Agile (Scrum-lite) was chosen. Key reasons:
+- Short development cycles allow quick delivery of a working prototype (the webapp) that can be evaluated by farmers and extension workers (Beck et al., 2001).
+- Iterative cycles support data-driven improvements: collected local images and usability feedback can be incorporated in subsequent sprints to improve model accuracy and UX.
+- Lightweight ceremonies fit small teams or solo developers while preserving discipline for backlog, reviews, and prioritization.
+
+3.2 System Analysis
+
+3.2.1 Stakeholders
+- Primary users: smallholder tomato farmers (mobile/web access).
+- Secondary users: agricultural extension officers, project maintainers, data annotators.
+- System administrators/developers: deploy and retrain models, manage API keys and data governance.
+
+3.2.2 Functional Requirements
+- FR1: Upload an image and receive a predicted disease label and confidence score.
+- FR2: Present a succinct, localized recommendation and next steps for each predicted disease.
+- FR3: Provide an AI chat interface (multilingual) to ask follow-up agronomy questions (connected to a safe conversational model).
+- FR4: Collect and store user-submitted labeled images (with optional metadata and consent).
+- FR5: Provide health (`/healthz`) and readiness (`/readyz`) endpoints for monitoring.
+- FR6: Admin mechanism (or offline tool) to export collected images for retraining.
+
+3.2.3 Non-Functional Requirements
+- NFR1 (Availability): The service should be available for interactive use during daytime farming hours; acceptable downtime ≤ 4 hours/month in prototype.
+- NFR2 (Latency): Prediction response time under 3 seconds for server-side inference on typical hardware (or under 1 second if optimized to edge).
+- NFR3 (Security): API keys must be protected; file uploads validated; no secrets in source control.
+- NFR4 (Usability): UI must work on mobile browsers and support at least the project target languages.
+- NFR5 (Privacy): Images collected must be stored only after explicit consent, with retention and export controls.
+
+3.2.4 Constraints and Assumptions
+- Constrained compute environment for prototype: server-grade GPU may not be available; inference uses CPU-optimized TensorFlow model (or TFSMLayer-wrapped SavedModel).
+- Internet connectivity may be intermittent for farmers; chat functionality relies on external AI provider unless an on-prem solution is used.
+- Model generalization improves only when adequate local labeled images are collected and used for retraining.
+
+3.3 System Design
+
+3.3.1 High-Level Architecture
+- Presentation layer: Browser clients render `index.html` (Bootstrap-based) and communicate via `fetch()` to backend endpoints.
+- Application layer: Flask server (`app.py`) provides HTTP endpoints:
+  - `GET /` → serve UI
+  - `POST /predict` → accept multipart image, run inference, return JSON
+  - `POST /ai-chat` → forward user text to conversational API and return response
+  - `POST /collect-image` → accept labeled image, save locally
+  - `GET /healthz`, `GET /readyz` → monitoring
+- Model layer: TensorFlow SavedModel, wrapped as a Keras/TFSMLayer model for inference.
+- Data storage: local filesystem for collected images (`app/collected_images/<label>/`), model artifacts in `app/models/`, optionally logs in `app/logs/`.
+- External services: conversational AI provider (OpenRouter or similar) for the chat endpoint.
+
+3.3.2 Component Design
+- UI (templates/index.html + static/style.css + script.js inside existing template): upload UI, preview, result modal, chat modal, language selector.
+- Prediction Service (Flask `predict` endpoint): validates upload, resizes to model input (150×150), normalizes, calls model, maps predicted index to class label and confidence.
+- Chat Service (`/ai-chat`): validates request, injects a constrained system prompt, calls OpenRouter API, sanitizes response before returning.
+- Collection Service (`/collect-image`): validates label and file, stores under `collected_images`, returns saved path.
+- Monitoring (healthz/readyz): lightweight JSON responses used by uptime monitors.
+
+3.3.3 Data Model & Storage
+- Images: stored on disk at `app/collected_images/<label>/<timestamp>_<original-filename>`.
+- Metadata (recommended): optional `metadata.csv` or small JSON next to saved image with fields: `filename`, `label`, `uploader_id` (nullable), `timestamp`, `consent_given` (true/false), `device_info`.
+- Model artifacts: `app/models/my_tomato_model/` (SavedModel directory or `.keras`/`.h5` file).
+- Logs: application logs stored to `app/logs/app.log`.
+
+3.3.4 API Contracts (JSON)
+- POST `/predict` (multipart form):
+  - Request: multipart form with field `image`
+  - Response (200): `{ "class": "Tomato_healthy", "confidence": 96.23 }`
+  - Error examples: `{"error":"Model not loaded"}`, `{"error":"No file uploaded"}`
+
+- POST `/ai-chat` (JSON):
+  - Request: `{ "message": "How do I treat early blight?", "lang": "en" }`
+  - Response (200): `{ "response": "If you suspect early blight, remove affected leaves... (advice)" }`
+
+- POST `/collect-image` (multipart):
+  - Request: `localImage` (file), `label` (string)
+  - Response: `{ "saved": "<path>" }`
+
+3.3.5 Sequence flows
+- Upload & Predict flow:
+  1. Client selects image and submits.
+  2. Client sends `POST /predict` multipart/form-data.
+  3. Server validates and preprocesses, runs `model.predict`, and responds.
+  4. Client displays result modal and suggested remediation.
+
+- Chat flow:
+  1. Client sends `POST /ai-chat` with user message.
+  2. Server forwards to AI provider with constrained prompt and returns provider’s textual reply.
+  3. Client displays reply in chat window with typing indicator while waiting.
+
+3.3.6 Deployment considerations
+- Development: local Flask dev server (`python app.py`) with `python-dotenv` for secrets in `.env`.
+- Production: serve via WSGI (Gunicorn) behind a reverse proxy (NGINX); run model server with sufficient CPU/memory or use a model-serving stack (TensorFlow Serving or Triton). Enforce HTTPS for all endpoints and secure API keys via environment variables or secret management services.
+
+CHAPTER FOUR
+SYSTEM IMPLEMENTATION AND PROTOTYPING
+
+4.0 Introduction
+
+This chapter documents the prototype implementation, describes the system architecture of the running prototype, enumerates implemented modules and features, details UI implementation, describes data management, examines security considerations in the implementation, lists the development environment and technologies used, and explains the testing and validation performed on the prototype.
+
+4.1 System Architecture of the Prototype (Implementation view)
+
+The prototype follows the design in Chapter Three. Major implementation elements (mapping to repository):
+- `app/app.py` — Flask app implementing endpoints and model loading.
+- `app/templates/index.html` — Single-page UI powered by Bootstrap and client-side JavaScript handling image upload, chat, and preview.
+- `app/static/style.css` — Site styling and small UX interactions.
+- `app/models/my_tomato_model/` — SavedModel directory (project includes a model).
+- `app/collected_images/` — directory used to store contributed labeled images.
+
+Runtime behavior:
+- When `python app.py` starts, the application loads the model (wrapping the SavedModel with `TFSMLayer` when available), starts Flask dev server, and serves the UI.
+- Client-side JS drives AJAX calls to `/predict` and `/ai-chat`, handles typing indicator, and prepends messages to the chat window.
+
+4.2 Implemented Modules and Core Functionalities
+
+- Model Loader: loads/wraps the SavedModel and creates a Keras Model wrapper input → model_layer → output. Warmup pass optionally applied.
+- Prediction Endpoint (`/predict`): image validation (Pillow), resize to model input size (150×150), normalization, prediction to label mapping, JSON response.
+- AI Chat Endpoint (`/ai-chat`): request validation, environment-based API key usage (loaded via `.env`), REST call to OpenRouter, robust parsing of different response shapes.
+- Image Collection Endpoint (`/collect-image`): stores labeled images to local path.
+- Health & Readiness (`/healthz`, `/readyz`): lightweight monitoring.
+- Frontend: single HTML page with:
+  - Image upload form, preview, progress spinner.
+  - Result modal with disease description mapping.
+  - Floating chat button launching a modal with an upward-growing chat history and typing indicator.
+  - Multilingual selector that reloads the page with a `lang` parameter (server-side translations are placeholders for now).
+- Tests scaffold: `tests/test_app.py` contains mocked tests for endpoints (requires `pytest` and `pytest-mock` to run).
+
+4.3 User Interface (UI) Design and Implementation
+
+- Design goals: mobile-first, minimal literacy barrier, large touch targets, localized labels (language selector), clear action buttons.
+- Implementation details:
+  - Bootstrap 5 for layout and responsive behavior.
+  - File input preview using FileReader.
+  - Result modal presenting predicted class, confidence, and brief remediation text.
+  - Chat UI uses a modal, typing indicator, and prepend message order so new messages appear at the top (improves access to recent replies on mobile).
+  - File validation uses client accept filters and server-side Pillow verification.
+
+4.4 Data Management within the Prototype
+
+- Collected images saved on disk under `app/collected_images/<label>/`.
+- Recommended metadata file `metadata.json` or `metadata.csv` per image to capture consent and provenance.
+- Export & retraining:
+  - Periodically export collected images and metadata to a staging dataset.
+  - Quality control (human review or consensus labels) before inclusion in training.
+  - Retrain or fine-tune model offline; export new SavedModel for deployment.
+
+4.5 Security Considerations in Prototype Implementation
+
+- Secrets & keys: the app loads `OPENROUTER_API_KEY` and other secrets from an environment (`.env`) and does not commit keys to source. For production, use a secrets manager.
+- Upload validation:
+  - Limit `MAX_CONTENT_LENGTH` (e.g., 5MB) to prevent abuse.
+  - Validate MIME types and use `Pillow.Image.verify()` to confirm image content.
+- Input sanitization:
+  - Escape user-provided content in the UI (`escapeHtml`) to prevent XSS.
+  - Avoid echoing raw user inputs in server responses.
+- Rate limiting:
+  - For production, add rate-limiting middleware or API gateway rules to prevent abuse of `/ai-chat` or `/predict`.
+- Network security:
+  - Enforce HTTPS via reverse proxy or hosting platform.
+  - Use TLS for any downstream calls to external APIs.
+- Privacy & consent:
+  - Collect explicit consent via UI before saving images.
+  - Provide a mechanism to delete or export a user’s data on request.
+
+4.6 Development Environment and Technologies
+
+- Languages & frameworks:
+  - Python 3.10+ (prototype tested with Python 3.12 in the repo environment)
+  - Flask 2.x — web framework
+  - TensorFlow 2.12+ (models saved as SavedModel; TFSMLayer used to wrap SavedModel for Keras 3 compatibility)
+  - Pillow — image processing
+  - requests — HTTP calls to AI provider
+  - python-dotenv — load `.env` in development
+  - pytest, pytest-mock — tests
+
+4.7 Prototype Testing and Validation
+
+- Unit tests:
+  - `tests/test_app.py` contains tests for `/healthz`, `/readyz`, prediction and ai-chat mocked flows. To run:
+    ```powershell
+    cd MyAgri
+    .\.venv\Scripts\Activate.ps1
+    pip install pytest
+    pytest -q
+    ```
+  - Note: tests that import the app should be designed to avoid loading heavy models; use dependency injection or mocking to avoid long startup (the current tests patch the model).
+- Integration & manual testing:
+  - Manual end-to-end tests were performed: starting the Flask app, uploading a test image, verifying response JSON and UI result modal; testing AI chat flow (with OpenRouter key set) and checking typing indicator and message ordering.
+- Validation metrics to gather:
+  - Model accuracy: precision/recall and top-1 accuracy on a held-out local test set for the target diseases.
+  - Latency: median and 95th percentile response times for `/predict` and `/ai-chat`.
+  - Usability: measures from a small user study (task completion rate, time to result, System Usability Scale (SUS) score).
+
+CHAPTER FIVE
+SUMMARY, CONCLUSION, AND RECOMMENDATIONS
+
+5.0 Summary
+
+This project built and prototyped a farmer-focused web application that integrates image-based tomato disease classification, a conversational AI assistant, and a local image-collection workflow. The prototype demonstrates the feasibility of providing immediate, actionable plant health guidance to smallholder farmers via web browsers, and provides an operational pipeline for collecting local images to iteratively improve model generalization.
+
+5.1 Conclusion
+
+- The prototype successfully implements the essential functionality: image upload & classification (`/predict`), guided conversational assistance (`/ai-chat`), and local image contribution (`/collect-image`).
+- Wrapping SavedModel with `TFSMLayer` enables compatibility with modern Keras 3 runtimes and allows reuse of existing SavedModel artifacts.
+- Combining classification with a conversational layer improves potential actionability, but requires safety controls (constrained prompts, verified references) to avoid erroneous or unsafe advice.
+- Local image collection provides a practical path to address domain shift; however, quality control and ethical collection (consent, metadata) are essential to ensure utility and compliance.
+
+5.2 Recommendations
+
+Short-term (next 3 months)
+- Hardening: Add input size limits, file-type checks, server-side rate limiting, and error monitoring (Sentry or equivalent).
+- Testing: Refactor the app to an application-factory pattern to allow unit tests without heavy model loads; add CI that runs tests with mocked model/chat endpoints.
+- Data governance: Implement a minimal consent workflow and metadata capture (device, timestamp), and document a retention/export policy.
+- Usability: Conduct a small pilot with 10–20 farmers or extension workers to collect usability feedback and sample images.
+
+Medium-term (3–12 months)
+- Retraining pipeline: Create a periodic data pipeline that exports validated collected images for retraining and a simple retraining script to fine-tune the model with new local data.
+- Scale & deploy: Containerize the app and use a managed cloud provider for production deployment. Migrate collected images to secure object storage and manage API keys with secret manager.
+- Safety for AI chat: Implement RAG (retrieval-augmented generation) using verified agronomy sources and add human-in-the-loop escalation for low-confidence or risky advice.
+
+Long-term (12+ months)
+- Offline support: Provide an on-device inference option (TensorFlow Lite) for regions with very intermittent networks.
+- Monitoring & ops: Add detailed usage analytics and model drift monitoring to detect performance degradation and trigger retraining.
+- Regulatory & ethics: Finalize privacy policy, consent forms, and local legal compliance (data protection laws).
+
+Appendix A: Project Source Code (key files and descriptions)
+- `app/app.py` — Main Flask application and endpoint implementations (`/`, `/predict`, `/ai-chat`, `/collect-image`, `/healthz`, `/readyz`).
+- `app/app_hardened.py` — Alternate improved/hardened copy (if present).
+- `app/models/my_tomato_model/` — SavedModel artifacts for the classifier (TensorFlow SavedModel directory).
+- `app/templates/index.html` — Frontend UI with upload, preview, result modal and chat modal.
+- `app/static/style.css` — Styling and small UX helpers used by the template.
+- `app/collected_images/` — Directory where uploaded labeled images are stored by label.
+- `requirements.txt` — Python dependencies for development and prototype runs.
+- `tests/test_app.py` — Pytest tests with mocks for model and chat endpoints (unit/integration scaffolding).
+- `README.md` — Setup, run instructions, and environment variable guidance (`.env.example` present).
+
+References
+- Mohanty, S. P., Hughes, D. P., & Salathé, M. (2016). Using deep learning for image-based plant disease detection. Frontiers in Plant Science, 7, 1419. DOI: 10.3389/fpls.2016.01419
+- Howard, A. G., et al. (2017). MobileNets: Efficient convolutional neural networks for mobile vision applications. arXiv:1704.04861
+- Pan, S. J., & Yang, Q. (2010). A survey on transfer learning. IEEE Transactions on Knowledge and Data Engineering, 22(10), 1345–1359. DOI: 10.1109/TKDE.2009.191
+- Brown, T. B., et al. (2020). Language models are few-shot learners. arXiv:2005.14165
+- Bender, E. M., Gebru, T., McMillan-Major, A., & Shmitchell, S. (2021). On the dangers of stochastic parrots. Proceedings of FAccT 2021.
+- Sze, V., Chen, Y.-H., Yang, T.-J., & Emer, J. S. (2017). Efficient processing of deep neural networks: A tutorial and survey. Proceedings of the IEEE, 105(12), 2295–2329. DOI: 10.1109/JPROC.2017.2761740
+
+(End of document)

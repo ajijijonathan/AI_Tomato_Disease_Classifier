@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!doctype html>
+    <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Tomato Disease Classifier</title>
+            <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+            <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+        </head>
+        <body>
+
+            <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow mb-4">
+                <div class="container">
+                    <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-seedling me-2"></i>Tomato AI</a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                            <div class="collapse navbar-collapse" id="navMenu">
+                                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                                    <li class="nav-item"><a class="nav-link text-white" href="#prediction-section">{{ translations['Prediction'][lang] if translations.get('Prediction') else 'Predict' }}</a></li>
+                                    <li class="nav-item"><a class="nav-link text-white" href="#collect-image">{{ translations['Contribute a local tomato image for AI training'][lang] if translations.get('Contribute a local tomato image for AI training') else 'Contribute' }}</a></li>
+                                    <li class="nav-item"><a class="nav-link text-white" href="#recommendations">{{ translations['Tips for Farmers'][lang] if translations.get('Tips for Farmers') else 'Tips' }}</a></li>
+                                    <li class="nav-item"><a class="nav-link text-white" href="#ai-chat">{{ translations['AI Chat for Farmers'][lang] if translations.get('AI Chat for Farmers') else 'AI Chat' }}</a></li>
+                                </ul>
+
+                        <div class="d-flex align-items-center">
+                            <select id="langSelect" class="form-select form-select-sm me-2">
+                                <option value="en" {% if lang=='en' %}selected{% endif %}>English</option>
+                                <option value="ha" {% if lang=='ha' %}selected{% endif %}>Hausa</option>
+                                <option value="ig" {% if lang=='ig' %}selected{% endif %}>Igbo</option>
+                                <option value="yo" {% if lang=='yo' %}selected{% endif %}>Yoruba</option>
+                                <option value="pg" {% if lang=='pg' %}selected{% endif %}>Pidgin</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="container">
+
+                <!-- Optional server-side prediction banner -->
+                {% if predicted_label %}
+                <div id="prediction-banner" class="alert alert-success">
+                    <strong>Prediction:</strong> {{ predicted_label }} — Confidence: {{ confidence }}%
+                </div>
+                {% endif %}
+
+                        <header class="jumbotron text-center bg-white shadow-sm rounded mb-4">
+                            <h1 class="display-5 fw-bold text-success">{{ translations['Tomato Disease Classifier'][lang] if translations.get('Tomato Disease Classifier') else 'Tomato Disease Classifier' }}</h1>
+                            <p class="lead text-muted">Use AI to identify tomato leaf diseases and get recommendations.</p>
+                        </header>
+
+                <div class="row g-4">
+                    <div id="prediction-section" class="col-lg-6">
+                        <div class="card glass-container p-4 h-100">
+                            <div class="card-body">
+                                  <h3 class="card-title">{{ translations['Upload an image for prediction'][lang] if translations.get('Upload an image for prediction') else 'Upload & Predict' }}</h3>
+                                  <p class="text-muted">Upload a clear tomato leaf photo (150x150 recommended).</p>
+                                <form id="predictForm" action="/predict" method="post" enctype="multipart/form-data">
+                                    <div class="mb-3">
+                                        <input class="form-control" type="file" id="image" name="image" accept="image/*" required onchange="previewImage(this)">
+                                    </div>
+                                    <div class="mb-3 text-center">
+                                        <img id="imagePreview" class="img-fluid rounded" style="max-height:220px; display:none;" alt="Preview">
+                                    </div>
+                                                    <button type="submit" class="btn btn-success btn-lg w-100" id="predictBtn">
+                                                        <span id="predictBtnText">{{ translations['Upload and Predict'][lang] if translations.get('Upload and Predict') else 'Upload & Predict' }}</span>
+                                        <span id="predictSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <div class="card glass-container mb-4 p-3">
+                            <div class="card-body">
+                                  <h3 class="card-title">{{ translations['Contribute a local tomato image for AI training'][lang] if translations.get('Contribute a local tomato image for AI training') else 'Contribute Image' }}</h3>
+                                  <p class="text-muted">Help us improve by submitting labeled images.</p>
+                                <form action="/collect-image" method="post" enctype="multipart/form-data" id="collectForm">
+                                    <div class="mb-3">
+                                        <input class="form-control" type="file" id="localImage" name="localImage" accept="image/*" required>
+                                    </div>
+                                    <div class="mb-3">
+                                          <input class="form-control" type="text" name="label" id="label" placeholder="{{ translations['Label (e.g. disease name)'][lang] if translations.get('Label (e.g. disease name)') else 'Label (e.g. disease name)' }}">
+                                    </div>
+                                    <button class="btn btn-info w-100">{{ translations['Submit Image'][lang] if translations.get('Submit Image') else 'Submit Image' }}</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="card glass-container p-3">
+                            <div class="card-body">
+                                <h3 class="card-title">Tips for Farmers</h3>
+                                <div id="textCarousel" class="carousel slide" data-bs-ride="carousel">
+                                    <div class="carousel-inner">
+                                        <div class="carousel-item active">
+                                            <h5>Bacterial Spot</h5>
+                                            <p>Avoid overhead watering and ensure crop rotation.</p>
+                                        </div>
+                                        <div class="carousel-item">
+                                            <h5>Early Blight</h5>
+                                            <p>Prune lower leaves and treat early with fungicides.</p>
+                                        </div>
+                                        <div class="carousel-item">
+                                            <h5>Late Blight</h5>
+                                            <p>Remove infected plants to limit spread.</p>
+                                        </div>
+                                    </div>
+                                    <button class="carousel-control-prev" type="button" data-bs-target="#textCarousel" data-bs-slide="prev">
+                                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Previous</span>
+                                    </button>
+                                    <button class="carousel-control-next" type="button" data-bs-target="#textCarousel" data-bs-slide="next">
+                                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                        <span class="visually-hidden">Next</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <section id="ai-chat" class="mt-4">
+                <h3 class="mb-3">{{ translations['AI Chat for Farmers'][lang] if translations.get('AI Chat for Farmers') else 'AI Chat for Farmers' }}</h3>
+                <p class="text-muted">Ask questions about plant health, fertilizers, watering and get guidance.</p>
+                </section>
+
+            </main>
+
+            <!-- Floating Chat Button -->
+            <button id="chatBtn" class="btn btn-success rounded-circle shadow-lg" data-bs-toggle="modal" data-bs-target="#chatModal">
+                <i class="fa-solid fa-robot fa-lg text-white"></i>
+            </button>
+
+            <!-- Chat Modal -->
+            <div class="modal fade" id="chatModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-md">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Farmers AI Chat</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <!-- Chat window: messages will be prepended so newest appear at top -->
+                            <div id="chatWindow" class="mb-3" style="max-height:320px; overflow:auto;"></div>
+                            <!-- Typing indicator shown while the AI is responding -->
+                            <div id="typingIndicator" class="mb-2 text-muted small d-none">AI is typing<span id="typingDots">...</span></div>
+                            <form id="chatForm" onsubmit="sendMessage(event)">
+                                <div class="input-group">
+                                    <input type="text" id="chatInput" class="form-control" placeholder="{{ translations['Ask a question...'][lang] if translations.get('Ask a question...') else 'Ask a question...' }}" required>
+                                    <button class="btn btn-success" id="chatSendBtn" type="submit">{{ translations['Send'][lang] if translations.get('Send') else 'Send' }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                </div>
+
+                <!-- Result Modal (separate from chat) -->
+                <div class="modal fade" id="resultModal" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-sm">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="resultModalTitle">Result</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" id="resultModalBody">
+                                <!-- Filled dynamically -->
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="mt-5 py-4 text-center text-white bg-success">
+                <div class="container">&copy; 2025 Tomato AI — Empowering farmers with AI</div>
+            </footer>
+
+            <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+            <script>
+                const DISEASE_DESCRIPTIONS = {
+                    'Bacterial_spot': 'Dark water-soaked spots; avoid overhead watering and rotate crops.',
+                    'Early_blight': 'Dark concentric rings on older leaves; prune and consider fungicide.',
+                    'Late_blight': 'Large dark lesions; remove infected plants immediately.',
+                    'Leaf_Mold': 'Yellow spots turning brown; improve ventilation.',
+                    'Septoria_leaf_spot': 'Small circular brown spots; mulch and remove infected leaves.',
+                    'Spider_mites_Two-spotted_spider_mite': 'Yellow stippling and webbing; introduce predators.',
+                    'Target_Spot': 'Brown spots that enlarge; use drip irrigation and crop rotation.',
+                    'Tomato_healthy': 'Looks healthy — maintain consistent water and nutrients.',
+                    'Tomato_Yellow_Leaf_Curl_Virus': 'Leaf curling and yellowing; control whiteflies and use resistant varieties.',
+                    'Tomato_mosaic_virus': 'Mottled leaves and stunted growth; disinfect tools and avoid tobacco nearby.'
+                };
+
+                document.getElementById('predictForm').addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const form = e.currentTarget;
+                    const btn = document.getElementById('predictBtn');
+                    const spinner = document.getElementById('predictSpinner');
+                    spinner.classList.remove('d-none');
+                    btn.classList.add('disabled');
+
+                    const data = new FormData(form);
+                    try {
+                        const res = await fetch(form.action, { method: 'POST', body: data });
+                        const json = await res.json();
+                        if (json.error) {
+                            showResultModal('Error', json.error, null);
+                        } else {
+                            const label = json.class;
+                            const confidence = (json.confidence || 0).toFixed(2);
+                            const desc = DISEASE_DESCRIPTIONS[label] || '';
+                            showResultModal(label, `Confidence: ${confidence}%`, desc);
+                        }
+                    } catch (err) {
+                        showResultModal('Error', 'Could not reach server. Try again later.', null);
+                    } finally {
+                        spinner.classList.add('d-none');
+                        btn.classList.remove('disabled');
+                    }
+                });
+
+                        function showResultModal(title, subtitle, description) {
+                            const titleEl = document.getElementById('resultModalTitle');
+                            const bodyEl = document.getElementById('resultModalBody');
+                            titleEl.textContent = title;
+                            bodyEl.innerHTML = `<div class="text-center mb-2"><p class="text-muted">${subtitle}</p></div>` + (description ? `<p>${description}</p>` : '');
+                            const modal = new bootstrap.Modal(document.getElementById('resultModal'));
+                            modal.show();
+                        }
+
+                function previewImage(input) {
+                    if (input.files && input.files[0]) {
+                        var reader = new FileReader();
+                        reader.onload = function (e) {
+                            var img = document.getElementById('imagePreview');
+                            img.src = e.target.result;
+                            img.style.display = 'block';
+                        };
+                        reader.readAsDataURL(input.files[0]);
+                    }
+                }
+
+                $('a.nav-link').on('click', function(e) {
+                    var href = $(this).attr('href');
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        var top = $(href).offset().top - 70;
+                        $('html, body').animate({scrollTop: top}, 500);
+                    }
+                });
+
+                // Helper to escape HTML in messages
+                function escapeHtml(unsafe) {
+                    return unsafe
+                        .replace(/&/g, "&amp;")
+                        .replace(/</g, "&lt;")
+                        .replace(/>/g, "&gt;")
+                        .replace(/\"/g, "&quot;")
+                        .replace(/'/g, "&#039;");
+                }
+
+                async function sendMessage(event) {
+                    event.preventDefault();
+                    const input = document.getElementById('chatInput');
+                    const windowEl = document.getElementById('chatWindow');
+                    const typing = document.getElementById('typingIndicator');
+                    const sendBtn = document.getElementById('chatSendBtn');
+                    const lang = document.getElementById('langSelect') ? document.getElementById('langSelect').value : 'en';
+
+                    const msg = input.value.trim();
+                    if (!msg) return;
+
+                    // Disable input while waiting
+                    input.disabled = true;
+                    sendBtn.disabled = true;
+
+                    // Prepend user's message so newest messages appear at top
+                    windowEl.insertAdjacentHTML('afterbegin', `<div class="mb-2"><strong>You:</strong> ${escapeHtml(msg)}</div>`);
+                    // Clear input
+                    input.value = '';
+
+                    // Show typing indicator
+                    typing.classList.remove('d-none');
+
+                    try {
+                        const res = await fetch('/ai-chat', {
+                            method: 'POST', headers: {'Content-Type':'application/json'},
+                            body: JSON.stringify({message: msg, lang})
+                        });
+                        const data = await res.json();
+                        const reply = data && data.response ? String(data.response) : 'No reply';
+
+                        // Prepend AI reply
+                        windowEl.insertAdjacentHTML('afterbegin', `<div class="mb-2 text-success"><strong>AI:</strong> ${escapeHtml(reply)}</div>`);
+                        // Keep newest message visible at top
+                        windowEl.scrollTop = 0;
+                    } catch (err) {
+                        windowEl.insertAdjacentHTML('afterbegin', `<div class="mb-2 text-danger"><strong>AI:</strong> Error connecting to chat.</div>`);
+                        windowEl.scrollTop = 0;
+                    } finally {
+                        // Hide typing indicator and re-enable input
+                        typing.classList.add('d-none');
+                        input.disabled = false;
+                        sendBtn.disabled = false;
+                        input.focus();
+                    }
+                }
+
+                        // When language selector changes, reload page with lang param to get server-side translations
+                        document.getElementById('langSelect').addEventListener('change', function(e){
+                            const selected = e.target.value;
+                            const url = new URL(window.location.href);
+                            url.searchParams.set('lang', selected);
+                            window.location.href = url.toString();
+                        });
+            </script>
+        </body>
+    </html>
