@@ -1,8 +1,15 @@
 import os
 import openai
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
 # Supported languages
 # OpenRouter API configuration (replace with your API key)
-OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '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')
+OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY')
+if not OPENROUTER_API_KEY:
+    raise ValueError("OPENROUTER_API_KEY environment variable is not set. Please set it in your .env file.")
 # Model id to use on OpenRouter. Make configurable by environment variable.
 OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'gpt-3.5-turbo')
 from flask import Flask, request, jsonify, render_template
@@ -113,6 +120,33 @@ TRANSLATIONS = {
         'ig': 'Zipu',
         'yo': 'Firanṣẹ',
         'pg': 'Send am'
+    },
+    'tips': {
+        'en': [
+            {'title': 'Bacterial Spot', 'desc': 'Avoid overhead watering and ensure crop rotation.'},
+            {'title': 'Early Blight', 'desc': 'Prune lower leaves and treat early with fungicides.'},
+            {'title': 'Late Blight', 'desc': 'Remove infected plants to limit spread.'}
+        ],
+        'ha': [
+            {'title': 'Cututtukan Kwayoyin', 'desc': 'Guja shayar da ruwa daga sama kuma tabbatar da jujjuyawar amfanin ƙasa.'},
+            {'title': 'Cututtukan Farko', 'desc': 'Gyara ƙananan ganye kuma yi maganin farko da maganin naman kwayoyin.'},
+            {'title': 'Cututtukan Marigo', 'desc': 'Cire shuke-shuken da suka kamu don iyakance yaduwa.'}
+        ],
+        'ig': [
+            {'title': 'Ọrịa Bakteria', 'desc': 'Zere ịgba mmiri n\'elu na ntụgharị ihe ọkụkụ.'},
+            {'title': 'Ọrịa Mbụ', 'desc': 'Belata akwụkwọ ala ma gwọọ mbụ na ọgwụ nje.'},
+            {'title': 'Ọrịa Ọgwụgwụ', 'desc': 'Wepụ osisi ndị metụtara iji belata mgbasa.'}
+        ],
+        'yo': [
+            {'title': 'Aarun Bakteria', 'desc': 'Yago fun omi lati oke ati rii daju yi awọn irugbin pada.'},
+            {'title': 'Aarun Ibẹrẹ', 'desc': 'Ge awọn ewe isalẹ ki o si tọju ni kutukutu pẹlu oogun fungus.'},
+            {'title': 'Aarun Pẹ', 'desc': 'Yọ awọn irugbin ti o ni arun kuro lati dinku itankale.'}
+        ],
+        'pg': [
+            {'title': 'Bacterial Spot', 'desc': 'No water from top, make sure change crops.'},
+            {'title': 'Early Blight', 'desc': 'Cut low leaves, treat early with fungicide.'},
+            {'title': 'Late Blight', 'desc': 'Remove sick plants to stop spread.'}
+        ]
     }
 }
 
